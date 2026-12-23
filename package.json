@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "try": "tsx scripts/try.ts 2025-10-20 2025-10-26"
+    "try": "tsx scripts/try.ts 2025-10-20 2025-10-26",
+    "ask": "tsx scripts/ask.ts"
   },
   "dependencies": {
     "next": "^15.2.4",
