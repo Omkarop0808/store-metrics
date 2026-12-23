@@ -31,7 +31,7 @@ interface OpenRouterResponse {
       tool_calls?: ToolCall[];
     };
   }>;
-  error?: { message?: string };
+  error?: { message?: string; code?: number; metadata?: Record<string, unknown> };
 }
 
 function buildSystemPrompt(): string {
@@ -68,16 +68,22 @@ async function callOpenRouter(
     },
     body: JSON.stringify({
       model,
+      ...(model !== DEFAULT_MODEL ? { models: [model, DEFAULT_MODEL] } : {}),
       messages,
       tools: METRIC_TOOLS,
-      tool_choice: "auto",
     }),
   });
 
   const payload = (await response.json()) as OpenRouterResponse;
   if (!response.ok) {
+    const detail = payload.error?.metadata?.raw ?? payload.error?.metadata?.provider_name;
     throw new Error(
-      payload.error?.message ?? `OpenRouter request failed with status ${response.status}`
+      [
+        payload.error?.message ?? `OpenRouter request failed with status ${response.status}`,
+        detail ? `(${String(detail)})` : "",
+      ]
+        .filter(Boolean)
+        .join(" ")
     );
   }
   return payload;
