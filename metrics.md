@@ -35,3 +35,9 @@ These are the **5 core metrics** a merchant can ask about. Every metric function
 - **Merchant question:** *"What are my best-selling products by revenue?"*
 - **Date filter:** `order_date` within `[start, end]` (inclusive).
 - **Fields returned (sorted by `grossRevenue` desc):** `productId`, `productTitle`, `productCategory`, `grossRevenue` (sum of `line_total`), `discounts`, `refundsOnOrders`, `netRevenue`, `unitsSold`, `orderCount`, `returnedUnits`.
+
+## 6. Repeat Customer Share — `repeatCustomerShare(start, end)`
+- **Merchant question:** *"Are repeat customers growing or not? What % of orders are from returning customers?"*
+- **Date filter:** `order_date` within `[start, end]` (inclusive).
+- **Grain rule:** Deduplicates multi-item orders by `order_id` and unique buyers by `customer_id`.
+- **Fields returned:** `totalOrders`, `repeatOrders`, `newOrders`, `repeatOrderSharePct`, `totalCustomers`, `repeatCustomers`, `newCustomers`, `repeatCustomerSharePct`, `customersWithMultipleOrdersInRange`.

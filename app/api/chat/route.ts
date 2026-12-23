@@ -49,7 +49,7 @@ function buildSystemPrompt(): string {
     `- "this month" = ${thisMonth.start} to ${thisMonth.end}`,
     `- "last month" = ${lastMonth.start} to ${lastMonth.end}`,
     "When citing money, use the exact numbers returned by the tool.",
-    "If a question asks about something the 5 metric tools cannot answer directly (like exact unique repeat customer rate across all buyers), state that clearly and share the closest supported metric (e.g., repeatCustomerOrders from ordersByDay).",
+    "If a question asks for data outside May–October 2025 (such as January) or a metric not covered by the 6 tools (such as ad spend or ROAS), state that clearly instead of guessing.",
   ].join("\n");
 }
 

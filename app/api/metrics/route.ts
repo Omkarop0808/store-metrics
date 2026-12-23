@@ -9,6 +9,7 @@ import {
   averageOrderValue,
   getAllMetrics,
   ordersByDay,
+  repeatCustomerShare,
   returnsByProduct,
   salesByDay,
   topProductsByRevenue,
@@ -87,6 +88,12 @@ export function GET(request: NextRequest) {
           metric: "topProductsByRevenue",
           range: { start, end },
           data: topProductsByRevenue(start, end),
+        });
+      case "repeatCustomerShare":
+        return NextResponse.json({
+          metric: "repeatCustomerShare",
+          range: { start, end },
+          data: repeatCustomerShare(start, end),
         });
       default:
         return NextResponse.json(getAllMetrics(start, end));

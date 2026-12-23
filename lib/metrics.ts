@@ -333,6 +333,80 @@ export function topProductsByRevenue(start: string, end: string): TopProductReve
     .sort((a, b) => b.grossRevenue - a.grossRevenue || b.unitsSold - a.unitsSold);
 }
 
+export interface RepeatCustomerShareMetric {
+  start: string;
+  end: string;
+  totalOrders: number;
+  repeatOrders: number;
+  newOrders: number;
+  repeatOrderSharePct: number;
+  totalCustomers: number;
+  repeatCustomers: number;
+  newCustomers: number;
+  repeatCustomerSharePct: number;
+  customersWithMultipleOrdersInRange: number;
+}
+
+export function repeatCustomerShare(
+  start: string,
+  end: string
+): RepeatCustomerShareMetric {
+  assertRange(start, end);
+  const rows = loadOrders().filter((o) => inRange(o.orderDate, start, end));
+
+  const seenOrders = new Map<string, { customerId: string; isRepeat: boolean }>();
+  for (const row of rows) {
+    if (!seenOrders.has(row.orderId)) {
+      seenOrders.set(row.orderId, {
+        customerId: row.customerId,
+        isRepeat: row.isRepeatCustomer,
+      });
+    }
+  }
+
+  let repeatOrders = 0;
+  let newOrders = 0;
+  const ordersPerCustomer = new Map<string, number>();
+  const repeatCustomerIds = new Set<string>();
+
+  for (const order of seenOrders.values()) {
+    if (order.isRepeat) {
+      repeatOrders += 1;
+      repeatCustomerIds.add(order.customerId);
+    } else {
+      newOrders += 1;
+    }
+    ordersPerCustomer.set(
+      order.customerId,
+      (ordersPerCustomer.get(order.customerId) ?? 0) + 1
+    );
+  }
+
+  const totalOrders = seenOrders.size;
+  const totalCustomers = ordersPerCustomer.size;
+  const repeatCustomers = repeatCustomerIds.size;
+  const newCustomers = totalCustomers - repeatCustomers;
+  const customersWithMultipleOrdersInRange = Array.from(
+    ordersPerCustomer.values()
+  ).filter((count) => count >= 2).length;
+
+  return {
+    start,
+    end,
+    totalOrders,
+    repeatOrders,
+    newOrders,
+    repeatOrderSharePct:
+      totalOrders > 0 ? round2((repeatOrders / totalOrders) * 100) : 0,
+    totalCustomers,
+    repeatCustomers,
+    newCustomers,
+    repeatCustomerSharePct:
+      totalCustomers > 0 ? round2((repeatCustomers / totalCustomers) * 100) : 0,
+    customersWithMultipleOrdersInRange,
+  };
+}
+
 export function getAllMetrics(start: string, end: string) {
   return {
     range: { start, end },
@@ -341,5 +415,6 @@ export function getAllMetrics(start: string, end: string) {
     ordersByDay: ordersByDay(start, end),
     averageOrderValue: averageOrderValue(start, end),
     topProductsByRevenue: topProductsByRevenue(start, end),
+    repeatCustomerShare: repeatCustomerShare(start, end),
   };
 }

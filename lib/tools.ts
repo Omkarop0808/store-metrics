@@ -1,6 +1,7 @@
 import {
   averageOrderValue,
   ordersByDay,
+  repeatCustomerShare,
   returnsByProduct,
   salesByDay,
   topProductsByRevenue,
@@ -11,7 +12,8 @@ export type MetricToolName =
   | "salesByDay"
   | "ordersByDay"
   | "averageOrderValue"
-  | "topProductsByRevenue";
+  | "topProductsByRevenue"
+  | "repeatCustomerShare";
 
 export interface OpenRouterToolDefinition {
   type: "function";
@@ -98,6 +100,15 @@ export const METRIC_TOOLS: OpenRouterToolDefinition[] = [
       parameters: DATE_PARAMS,
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "repeatCustomerShare",
+      description:
+        "Use when a merchant asks whether repeat customers are growing, what % of orders are from returning customers, repeat customer share, how many customers came back twice, or whether more people are ordering a 2nd time. Filters on order_date and deduplicates multi-item orders by order_id.",
+      parameters: DATE_PARAMS,
+    },
+  },
 ];
 
 export function executeMetricTool(
@@ -118,6 +129,8 @@ export function executeMetricTool(
       return averageOrderValue(start, end);
     case "topProductsByRevenue":
       return topProductsByRevenue(start, end);
+    case "repeatCustomerShare":
+      return repeatCustomerShare(start, end);
     default:
       throw new Error(`Unknown metric tool: ${name}`);
   }

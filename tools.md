@@ -28,3 +28,8 @@ These descriptions are written in **merchants' words** so the connected OpenRout
 - **When to call:** A store owner asks *"What are my best-selling products?"*, *"Which products brought in the most money?"*, *"What's selling the most?"*, or *"Which items actually kept their revenue after returns?"*
 - **Filters on:** `order_date`, ranked by `grossRevenue` (`sum(line_total)`) descending with `unitsSold` as tie-breaker.
 - **Returns:** Per product — `grossRevenue`, `discounts`, `refundsOnOrders`, `netRevenue`, `unitsSold`, `orderCount`, and `returnedUnits`.
+
+## 6. `repeatCustomerShare`
+- **When to call:** A store owner asks *"are repeat customers growing or not"*, *"what % of orders are from returning customers"*, *"repeat customer share by month"*, *"how many customers came back twice"*, or *"are more ppl ordering a 2nd time"*.
+- **Filters on:** `order_date`, deduplicating multi-item orders by `order_id` and customers by `customer_id`.
+- **Returns:** `totalOrders`, `repeatOrders`, `newOrders`, `repeatOrderSharePct`, `totalCustomers`, `repeatCustomers`, `newCustomers`, `repeatCustomerSharePct`, and `customersWithMultipleOrdersInRange`.
